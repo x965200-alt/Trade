@@ -1,0 +1,2473 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+    <meta charset="UTF-8"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"> 
+    <title>Expert Option UI Clone with Auth & Withdrawal</title> 
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"> 
+    <style> 
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap'); 
+        
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Inter', sans-serif; 
+            user-select: none; 
+        } 
+        
+        body { 
+            background-color: #0b0e14; 
+            color: #ffffff; 
+            display: flex; 
+            justify-content: center; 
+            height: 100vh; 
+            overflow: hidden; 
+        } 
+        
+        /* Auth Screen Styles (Overlay) */
+        #auth-overlay { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: #0b0e14; 
+            z-index: 99999; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            transition: opacity 0.3s; 
+        }
+        
+        .auth-box { 
+            background: #171b26; 
+            padding: 30px 25px; 
+            border-radius: 12px; 
+            width: 90%; 
+            max-width: 380px; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+        }
+        
+        .auth-box h2 { 
+            text-align: center; 
+            color: #fff; 
+            margin-bottom: 10px; 
+            font-weight: 800; 
+            font-size: 24px; 
+        }
+        
+        .auth-input-group { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 5px; 
+        }
+        
+        .auth-input-group label { 
+            font-size: 12px; 
+            color: #8c96ab; 
+            font-weight: 600; 
+        }
+        
+        .auth-input { 
+            background: #232838; 
+            border: 1px solid #232838; 
+            color: #fff; 
+            padding: 14px; 
+            border-radius: 8px; 
+            outline: none; 
+            font-size: 15px; 
+            width: 100%; 
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .auth-input:focus { 
+            border-color: #397df5; 
+        }
+        
+        .auth-btn { 
+            background: #397df5; 
+            color: #fff; 
+            border: none; 
+            padding: 14px; 
+            border-radius: 8px; 
+            font-weight: 700; 
+            font-size: 16px; 
+            cursor: pointer; 
+            transition: background 0.2s; 
+            margin-top: 10px; 
+        }
+        
+        .auth-btn:active { 
+            filter: brightness(0.8); 
+        }
+        
+        .auth-link { 
+            color: #8c96ab; 
+            text-align: center; 
+            font-size: 13px; 
+            cursor: pointer; 
+            margin-top: 5px; 
+            font-weight: 600; 
+        }
+        
+        .auth-link:hover { 
+            color: #fff; 
+            text-decoration: underline; 
+        }
+        
+        .checkbox-group { 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            margin-top: 5px; 
+            cursor: pointer; 
+        }
+        
+        .checkbox-group input { 
+            width: 18px; 
+            height: 18px; 
+            cursor: pointer; 
+            accent-color: #397df5; 
+        }
+        
+        .checkbox-group label { 
+            font-size: 12px; 
+            color: #8c96ab; 
+            cursor: pointer; 
+        }
+
+        .saved-accounts { 
+            background: #232838; 
+            border-radius: 8px; 
+            padding: 10px; 
+            margin-bottom: 10px; 
+        }
+        
+        .saved-accounts p { 
+            font-size: 11px; 
+            color: #8c96ab; 
+            margin-bottom: 8px; 
+            text-transform: uppercase; 
+            font-weight: 700;
+        }
+        
+        .account-item { 
+            background: #1c212e; 
+            padding: 10px; 
+            border-radius: 6px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            cursor: pointer; 
+            border: 1px solid transparent; 
+        }
+        
+        .account-item:hover, .account-item.selected { 
+            border-color: #397df5; 
+        }
+        
+        .account-item span { 
+            font-size: 14px; 
+            font-weight: 700; 
+            color: #fff; 
+        }
+
+        /* Existing App Styles */
+        .app-container { 
+            width: 100%; 
+            max-width: 414px; 
+            height: 100%; 
+            background-color: #171b26; 
+            display: flex; 
+            flex-direction: column; 
+            position: relative; 
+            overflow: hidden; 
+        } 
+        
+        .header { 
+            display: flex; 
+            justify-content: space-between; 
+            padding: 12px 10px; 
+            align-items: center; 
+            background-color: #171b26; 
+            z-index: 10; 
+            position: relative; 
+        } 
+        
+        .header-left { 
+            display: flex; 
+            gap: 8px; 
+            z-index: 11;
+        }
+        
+        .header-center { 
+            display: flex; 
+            align-items: center; 
+            gap: 6px; 
+            position: absolute; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            z-index: 11; 
+        }
+        
+        .icon-btn { 
+            background: #232838; 
+            border: none; 
+            color: #8c96ab; 
+            width: 42px; 
+            height: 42px; 
+            border-radius: 8px; 
+            font-size: 16px; 
+            cursor: pointer; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+        } 
+        
+        .round-btn { 
+            border-radius: 50%; 
+            width: 38px; 
+            height: 38px; 
+            font-size: 14px; 
+        }
+        
+        .switch-btn { 
+            width: 38px; 
+            height: 38px; 
+            font-size: 14px; 
+        }
+        
+        .balance-box { 
+            background: #232838; 
+            padding: 0 16px; 
+            border-radius: 8px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 38px; 
+        } 
+        
+        .balance-box .amount { 
+            color: #ff9800; 
+            font-weight: 800; 
+            font-size: 17px; 
+            transition: color 0.3s; 
+        } 
+        
+        .sub-header { 
+            display: flex; 
+            justify-content: space-between; 
+            padding: 0 10px 10px 10px; 
+            align-items: center; 
+            z-index: 10; 
+        } 
+        
+        .currency-btn { 
+            background: #232838; 
+            padding: 10px 20px; 
+            border-radius: 8px; 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            font-weight: 600; 
+            font-size: 14px; 
+            flex-grow: 1; 
+            margin: 0 10px; 
+            justify-content: center; 
+        } 
+        
+        .currency-btn i { 
+            color: #8c96ab; 
+            font-size: 12px;
+        } 
+        
+        .chart-container { 
+            flex-grow: 1; 
+            position: relative; 
+            background: #171b26; 
+            overflow: hidden; 
+            touch-action: none; 
+        } 
+        
+        .chart-grid { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            right: 0; 
+            bottom: 0; 
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), 
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px); 
+            background-size: 20% 50px; 
+        } 
+        
+        canvas { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            z-index: 2; 
+        } 
+        
+        .price-tag { 
+            position: absolute; 
+            left: 10px; 
+            transform: translateY(-50%); 
+            background: #397df5; 
+            padding: 6px 14px; 
+            border-radius: 20px; 
+            font-size: 13px; 
+            font-weight: 700; 
+            color: white; 
+            z-index: 3; 
+            transition: top 0.05s linear; 
+        } 
+        
+        .bottom-panel { 
+            padding: 15px; 
+            background: #171b26; 
+            z-index: 10; 
+        } 
+        
+        .inputs-row { 
+            display: flex; 
+            gap: 10px; 
+            margin-bottom: 15px; 
+        } 
+        
+        .input-box { 
+            flex: 1; 
+            background: #232838; 
+            border-radius: 8px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            padding: 8px 12px; 
+        } 
+        
+        .input-box button { 
+            background: none; 
+            border: none; 
+            color: #8c96ab; 
+            font-size: 16px; 
+            cursor: pointer; 
+        } 
+        
+        .input-text { 
+            text-align: center; 
+        } 
+        
+        .val-wrapper { 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+        }
+        
+        .currency-symbol { 
+            font-size: 16px; 
+            font-weight: 700; 
+            color: #ffffff; 
+        }
+        
+        .val-input { 
+            background: transparent; 
+            border: none; 
+            color: #ffffff; 
+            font-size: 16px; 
+            font-weight: 700; 
+            width: 35px; 
+            text-align: center; 
+            outline: none; 
+            -moz-appearance: textfield; 
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .val-input::-webkit-outer-spin-button, 
+        .val-input::-webkit-inner-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        
+        .input-text .lbl { 
+            font-size: 11px; 
+            color: #8c96ab;
+        } 
+        
+        .action-buttons { 
+            display: flex; 
+            height: 60px; 
+            border-radius: 8px; 
+            overflow: hidden; 
+            background: linear-gradient(100deg, #e6524d 0 50%, #41c46e 50% 100%); 
+        } 
+        
+        .btn { 
+            flex: 0 0 50%; 
+            width: 50%; 
+            border: none; 
+            color: white; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            cursor: pointer; 
+            font-family: 'Inter', sans-serif; 
+            transition: filter 0.2s; 
+        } 
+        
+        .btn:active { 
+            filter: brightness(0.8); 
+        } 
+        
+        .btn-sell { 
+            background: #e6524d; 
+            clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%); 
+        } 
+        
+        .btn-buy { 
+            background: #41c46e; 
+            clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%); 
+        } 
+        
+        .btn span { 
+            font-weight: 800; 
+            font-size: 18px; 
+            margin-bottom: 2px;
+        } 
+        
+        .btn small { 
+            font-size: 11px; 
+            font-weight: 600;
+        } 
+        
+        .sidebar-overlay { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0,0,0,0.6); 
+            z-index: 99; 
+            opacity: 0; 
+            pointer-events: none; 
+            transition: opacity 0.3s; 
+        }
+        
+        .sidebar-overlay.active { 
+            opacity: 1; 
+            pointer-events: auto; 
+        }
+        
+        .sidebar { 
+            position: absolute; 
+            top: 0; 
+            right: -100%; 
+            width: 85%; 
+            max-width: 350px; 
+            height: 100%; 
+            background: #171b26; 
+            z-index: 100; 
+            display: flex; 
+            flex-direction: column; 
+            transition: right 0.3s ease; 
+            box-shadow: -10px 0 20px rgba(0,0,0,0.5); 
+        }
+        
+        .sidebar.active { 
+            right: 0; 
+        }
+        
+        .sidebar-header { 
+            text-align: center; 
+            padding: 18px; 
+            font-size: 16px; 
+            font-weight: 600; 
+            color: #ffffff; 
+        }
+        
+        .sidebar-tabs { 
+            display: flex; 
+            border-bottom: 2px solid #232838; 
+        }
+        
+        .sidebar-tab { 
+            flex: 1; 
+            text-align: center; 
+            padding: 12px 0; 
+            font-size: 13px; 
+            font-weight: 600; 
+            color: #8c96ab; 
+            cursor: pointer; 
+        }
+        
+        .sidebar-tab.active { 
+            color: #fff; 
+            background: #232838; 
+            border-top-left-radius: 8px; 
+            border-top-right-radius: 8px; 
+        }
+        
+        .sidebar-content { 
+            flex-grow: 1; 
+            overflow-y: auto; 
+            padding-bottom: 20px; 
+        }
+        
+        .deal-section-title { 
+            padding: 15px 15px 5px; 
+            font-size: 12px; 
+            color: #8c96ab; 
+        }
+        
+        .deal-item { 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            padding: 12px 15px; 
+            border-bottom: 1px solid rgba(255,255,255,0.03); 
+            position: relative; 
+            background: #1c212e; 
+        }
+        
+        .deal-progress-bg { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            height: 100%; 
+            background: rgba(57, 125, 245, 0.15); 
+            width: 0%; 
+            z-index: 0; 
+        }
+        
+        .deal-content { 
+            display: flex; 
+            width: 100%; 
+            justify-content: space-between; 
+            z-index: 1; 
+            position: relative; 
+            pointer-events: none;
+        }
+        
+        .deal-left { 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+        }
+        
+        .deal-icon { 
+            font-size: 14px; 
+        }
+        
+        .deal-icon.buy { 
+            color: #41c46e; 
+        }
+        
+        .deal-icon.sell { 
+            color: #e6524d; 
+        }
+        
+        .deal-details div { 
+            font-size: 14px; 
+            font-weight: 600; 
+        }
+        
+        .deal-details small { 
+            font-size: 11px; 
+            color: #8c96ab; 
+            font-weight: 500; 
+        }
+        
+        .deal-right { 
+            text-align: right; 
+        }
+        
+        .deal-payout { 
+            font-size: 14px; 
+            font-weight: 700; 
+        }
+        
+        .deal-payout.win { 
+            color: #fff; 
+        }
+        
+        .deal-payout.loss { 
+            color: #8c96ab; 
+        }
+        
+        .deal-right small { 
+            font-size: 11px; 
+            color: #8c96ab; 
+            display: block; 
+            margin-top: 2px;
+        }
+        
+        .toast { 
+            position: absolute; 
+            top: 45%; 
+            left: 50%; 
+            transform: translate(-50%, -50%) scale(0.9); 
+            background: #232838; 
+            padding: 20px 30px; 
+            border-radius: 12px; 
+            text-align: center; 
+            z-index: 1000; 
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8); 
+            display: none; 
+            flex-direction: column; 
+            gap: 6px; 
+            min-width: 220px; 
+            border: 2px solid transparent; 
+            opacity: 0; 
+            transition: opacity 0.3s, transform 0.3s; 
+        }
+        
+        .toast.show { 
+            display: flex; 
+            opacity: 1; 
+            transform: translate(-50%, -50%) scale(1); 
+        }
+        
+        .toast h3 { 
+            font-size: 26px; 
+            margin: 0; 
+            font-weight: 800; 
+            letter-spacing: 1px; 
+        }
+        
+        .toast p { 
+            margin: 0; 
+            font-size: 14px; 
+            font-weight: 600; 
+            color: #8c96ab;
+        }
+        
+        .toast span { 
+            color: #fff; 
+            font-weight: 800; 
+        }
+        
+        .toast.win { 
+            border-color: rgba(65, 196, 110, 0.4); 
+        }
+        
+        .toast.win h3 { 
+            color: #41c46e; 
+            text-shadow: 0 0 10px rgba(65, 196, 110, 0.3); 
+        }
+        
+        .toast.loss { 
+            border-color: rgba(230, 82, 77, 0.4); 
+        }
+        
+        .toast.loss h3 { 
+            color: #e6524d; 
+            text-shadow: 0 0 10px rgba(230, 82, 77, 0.3); 
+        }
+
+        /* Overlays (Profile, Rules, Withdrawal, Account Management) */
+        #profile-overlay, 
+        #rules-overlay, 
+        #withdrawal-overlay,
+        #account-overlay { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: #171b26; 
+            z-index: 99990; 
+            display: none; 
+            flex-direction: column; 
+            padding: 25px; 
+            box-sizing: border-box; 
+            overflow-y: auto;
+        }
+        
+        .overlay-header { 
+            display: flex; 
+            align-items: center; 
+            margin-bottom: 30px; 
+        }
+        
+        .overlay-header .back-btn { 
+            background: transparent; 
+            border: none; 
+            color: #fff; 
+            font-size: 22px; 
+            cursor: pointer; 
+            padding: 5px; 
+        }
+        
+        .overlay-header h2 { 
+            flex-grow: 1; 
+            text-align: center; 
+            margin: 0; 
+            margin-right: 27px; 
+            color: #fff; 
+            font-size: 20px; 
+            font-weight: 700;
+        }
+        
+        .profile-card { 
+            background: #232838; 
+            padding: 25px; 
+            border-radius: 12px; 
+            margin-bottom: 20px; 
+            text-align: center; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .profile-card h3 { 
+            color: #fff; 
+            margin-bottom: 10px; 
+            font-size: 22px; 
+        }
+        
+        .profile-card .uid-row { 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            gap: 10px; 
+            color: #8c96ab; 
+            font-size: 16px; 
+            font-weight: 600;
+        }
+        
+        .uid-row i { 
+            cursor: pointer; 
+            color: #397df5; 
+            font-size: 18px; 
+            padding: 5px;
+        }
+        
+        .uid-row i:active { 
+            color: #ffffff; 
+        }
+        
+        .profile-btn { 
+            background: #232838; 
+            color: #fff; 
+            border: none; 
+            padding: 18px; 
+            border-radius: 8px; 
+            font-weight: 600; 
+            font-size: 16px; 
+            cursor: pointer; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            gap: 12px; 
+            margin-bottom: 15px; 
+            width: 100%; 
+            transition: background 0.2s; 
+        }
+        
+        .profile-btn:active { 
+            filter: brightness(0.8); 
+        }
+        
+        .profile-btn.logout-btn { 
+            color: #e6524d; 
+            background: rgba(230, 82, 77, 0.1); 
+            border: 1px solid rgba(230, 82, 77, 0.3);
+        }
+        
+        .rules-content { 
+            color: #8c96ab; 
+            font-size: 14px; 
+            line-height: 1.6; 
+            overflow-y: auto; 
+            flex-grow: 1; 
+            padding-bottom: 20px; 
+        }
+        
+        .rules-content h4 { 
+            color: #397df5; 
+            margin-top: 20px; 
+            margin-bottom: 10px; 
+            font-size: 16px; 
+            font-weight: 700;
+        }
+        
+        .rules-content ul { 
+            padding-left: 20px; 
+            margin-bottom: 15px; 
+        }
+        
+        .rules-content li { 
+            margin-bottom: 8px; 
+        }
+        
+        .rules-content p { 
+            margin-bottom: 15px; 
+        }
+
+        /* Withdrawal Overlay Specific Styles */
+        .bal-card-green { 
+            background: linear-gradient(135deg, #41c46e, #2ea858); 
+            padding: 25px 20px; 
+            border-radius: 12px; 
+            text-align: center; 
+            margin-bottom: 20px; 
+            box-shadow: 0 8px 20px rgba(65, 196, 110, 0.2); 
+        }
+        
+        .bal-card-green span { 
+            display: block; 
+            font-size: 32px; 
+            font-weight: 800; 
+            color: #fff; 
+            margin-top: 5px;
+        }
+        
+        .bal-card-green small { 
+            color: rgba(255,255,255,0.85); 
+            font-size: 13px; 
+            font-weight: 700; 
+            text-transform: uppercase;
+        }
+        
+        .with-input-wrapper { 
+            background: #232838; 
+            border-radius: 8px; 
+            display: flex; 
+            align-items: center; 
+            padding: 0 15px; 
+            margin-bottom: 20px; 
+            border: 1px solid transparent; 
+            transition: border 0.2s;
+        }
+        
+        .with-input-wrapper:focus-within { 
+            border-color: #397df5; 
+        }
+        
+        .with-input-wrapper span { 
+            color: #8c96ab; 
+            font-size: 18px; 
+            font-weight: 700; 
+        }
+        
+        .with-input { 
+            background: transparent; 
+            border: none; 
+            color: #fff; 
+            padding: 18px 10px; 
+            width: 100%; 
+            font-size: 16px; 
+            font-weight: 600; 
+            outline: none; 
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .with-input::-webkit-outer-spin-button, 
+        .with-input::-webkit-inner-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        
+        .btn-blue { 
+            background: #397df5; 
+            color: #fff; 
+            border: none; 
+            padding: 16px; 
+            border-radius: 8px; 
+            font-weight: 700; 
+            font-size: 16px; 
+            cursor: pointer; 
+            width: 100%; 
+            transition: filter 0.2s; 
+            box-shadow: 0 4px 15px rgba(57, 125, 245, 0.3);
+        }
+        
+        .btn-blue:active { 
+            filter: brightness(0.8); 
+        }
+        
+        .with-status-box { 
+            background: #1c212e; 
+            border: 1px solid #232838; 
+            border-radius: 12px; 
+            padding: 18px; 
+            margin-top: 25px; 
+        }
+        
+        .ws-row { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-bottom: 12px; 
+            font-size: 15px;
+        }
+        
+        .ws-row:last-child { 
+            margin-bottom: 0; 
+            border-top: 1px solid #232838; 
+            padding-top: 12px; 
+            margin-top: 5px;
+        }
+        
+        .ws-label { 
+            color: #8c96ab; 
+            font-weight: 600; 
+        }
+        
+        .ws-val { 
+            color: #fff; 
+            font-weight: 700; 
+        }
+        
+        .ws-status.review { 
+            color: #ff9800; 
+            animation: pulseText 1.5s infinite; 
+        }
+        
+        .ws-status.approved { 
+            color: #41c46e; 
+        }
+        
+        @keyframes pulseText { 
+            0% { opacity: 1; } 
+            50% { opacity: 0.6; } 
+            100% { opacity: 1; } 
+        }
+
+        .btn-cancel-with { 
+            background: rgba(230, 82, 77, 0.1); 
+            color: #e6524d; 
+            border: 1px solid rgba(230, 82, 77, 0.3); 
+            padding: 14px; 
+            border-radius: 8px; 
+            font-weight: 600; 
+            font-size: 15px; 
+            cursor: pointer; 
+            width: 100%; 
+            margin-top: 15px; 
+            transition: 0.2s;
+        }
+        
+        .btn-cancel-with:active { 
+            background: rgba(230, 82, 77, 0.2); 
+        }
+
+        /* NEW: Account Management Specific Styles */
+        .acc-balance-card { 
+            background: linear-gradient(135deg, #232838, #1c212e); 
+            padding: 25px 20px; 
+            border-radius: 12px; 
+            text-align: center; 
+            margin-bottom: 20px; 
+            border: 1px solid rgba(255,255,255,0.05); 
+        }
+        .acc-balance-card small { 
+            color: #8c96ab; 
+            display: block; 
+            margin-bottom: 5px; 
+            font-weight: 600; 
+            text-transform: uppercase; 
+            font-size: 12px; 
+        }
+        .acc-balance-card span { 
+            font-size: 32px; 
+            font-weight: 800; 
+            color: #fff; 
+        }
+        
+        .transaction-list { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 10px; 
+            padding-bottom: 20px; 
+        }
+        .tx-card { 
+            background: #1c212e; 
+            padding: 15px 18px; 
+            border-radius: 8px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2); 
+        }
+        .tx-card.deposit { 
+            border-left: 4px solid #41c46e; 
+        }
+        .tx-card.withdrawal { 
+            border-left: 4px solid #e6524d; 
+        }
+        .tx-info { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 5px; 
+        }
+        .tx-title { 
+            font-weight: 700; 
+            font-size: 15px; 
+            color: #fff; 
+        }
+        .tx-date { 
+            font-size: 12px; 
+            color: #8c96ab; 
+            font-weight: 500; 
+        }
+        .tx-amount { 
+            font-weight: 800; 
+            font-size: 16px; 
+        }
+        .tx-card.deposit .tx-amount { 
+            color: #41c46e; 
+        }
+        .tx-card.deposit .tx-amount::before { 
+            content: '+ $'; 
+        }
+        .tx-card.withdrawal .tx-amount { 
+            color: #e6524d; 
+        }
+        .tx-card.withdrawal .tx-amount::before { 
+            content: '- $'; 
+        }
+        
+        .empty-tx { 
+            text-align: center; 
+            color: #8c96ab; 
+            font-size: 14px; 
+            padding: 30px 0; 
+        }
+    </style> 
+</head> 
+<body> 
+
+    <!-- Authentication Layer -->
+    <div id="auth-overlay">
+        
+        <!-- Login Form -->
+        <div id="login-box" class="auth-box">
+            <h2>Login</h2>
+            
+            <div id="saved-accounts-container" class="saved-accounts" style="display: none;">
+                <p>Saved Accounts</p>
+                <div id="accounts-list"></div>
+            </div>
+
+            <div class="auth-input-group">
+                <label>User ID</label>
+                <input type="text" id="login-uid" class="auth-input" placeholder="Enter User ID">
+            </div>
+            <div class="auth-input-group">
+                <label>Password</label>
+                <input type="password" id="login-pwd" class="auth-input" placeholder="Enter Password">
+            </div>
+            <button class="auth-btn" id="btn-login">Login</button>
+            <div class="auth-link" id="link-create-account">Create new account</div>
+        </div>
+
+        <!-- Registration Form -->
+        <div id="register-box" class="auth-box" style="display: none;">
+            <h2>Register</h2>
+            <div class="auth-input-group">
+                <label>Full Name (Required)</label>
+                <input type="text" id="reg-name" class="auth-input" placeholder="Your Name">
+            </div>
+            <div class="auth-input-group">
+                <label>Promo Code (Optional)</label>
+                <input type="text" id="reg-promo" class="auth-input" placeholder="">
+            </div>
+            <label class="checkbox-group">
+                <input type="checkbox" id="reg-terms">
+                <span>I agree to the terms and conditions</span>
+            </label>
+            <button class="auth-btn" id="btn-register">Register</button>
+            <div class="auth-link" id="link-back-login">Back to Login</div>
+        </div>
+
+        <!-- Success Screen -->
+        <div id="success-box" class="auth-box" style="display: none;">
+            <h2 style="color: #41c46e;">Success!</h2>
+            <p style="text-align: center; color: #8c96ab; font-size: 13px; margin-bottom: 10px;">Your account has been created successfully. Please note down your details.</p>
+            <div class="auth-input-group">
+                <label>User ID</label>
+                <input type="text" id="gen-uid" class="auth-input" readonly style="color: #ff9800; font-weight: 800; text-align: center;">
+            </div>
+            <div class="auth-input-group">
+                <label>Password</label>
+                <input type="text" id="gen-pwd" class="auth-input" readonly style="color: #ff9800; font-weight: 800; text-align: center;">
+            </div>
+            <button class="auth-btn" id="btn-go-login">Go to Login</button>
+        </div>
+    </div>
+
+    <!-- Main Trading App -->
+    <div class="app-container" id="main-app"> 
+
+        <!-- Profile Overlay -->
+        <div id="profile-overlay">
+            <div class="overlay-header">
+                <button class="back-btn" onclick="window.closeProfile()"><i class="fas fa-arrow-left"></i></button>
+                <h2>Profile</h2>
+            </div>
+            <div class="profile-card">
+                <h3 id="display-name">User Name</h3>
+                <div class="uid-row">
+                    <span>ID: <span id="display-uid" style="color: #ffffff;">12345678</span></span>
+                    <i class="fas fa-copy" onclick="window.copyUID()" title="Copy User ID"></i>
+                </div>
+            </div>
+            <button class="profile-btn" onclick="window.openRules()"><i class="fas fa-book"></i> Rules & Information</button>
+            <div style="flex-grow: 1;"></div>
+            <button class="profile-btn logout-btn" onclick="window.appLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+
+        <!-- NEW: Account Management Overlay -->
+        <div id="account-overlay">
+            <div class="overlay-header">
+                <button class="back-btn" onclick="window.closeAccountManagement()"><i class="fas fa-arrow-left"></i></button>
+                <h2>Account Management</h2>
+            </div>
+            
+            <div class="acc-balance-card">
+                <small>Total Balance</small>
+                <span id="acc-balance-display">$0.00</span>
+            </div>
+
+            <h3 style="margin-top: 10px; margin-bottom: 15px; font-size: 14px; color: #8c96ab; text-transform: uppercase; font-weight: 700; letter-spacing: 1px;">Transaction History</h3>
+            
+            <div id="transaction-list" class="transaction-list">
+                <!-- Transactions will load here dynamically -->
+                <div class="empty-tx">Loading transactions...</div>
+            </div>
+        </div>
+
+        <!-- Rules Overlay -->
+        <div id="rules-overlay">
+            <div class="overlay-header">
+                <button class="back-btn" onclick="window.closeRules()"><i class="fas fa-arrow-left"></i></button>
+                <h2>Trading Rules</h2>
+            </div>
+            <div class="rules-content">
+                <p>Welcome to the trading platform. Please read the following rules and instructions carefully to understand how trading works here.</p>
+                <h4>1. Investment Limits</h4>
+                <ul>
+                    <li><strong>Minimum Bet:</strong> $1</li>
+                    <li><strong>Maximum Bet:</strong> $150</li>
+                </ul>
+                <h4>2. How to Trade</h4>
+                <ul>
+                    <li>Use the <strong>+</strong> and <strong>-</strong> buttons to select your investment amount.</li>
+                    <li>Observe the live chart and predict the future direction of the price.</li>
+                    <li>Click <strong>BUY (Green)</strong> if you think the price will go UP.</li>
+                    <li>Click <strong>SELL (Red)</strong> if you think the price will go DOWN.</li>
+                </ul>
+                <h4>3. Winning & Payouts</h4>
+                <ul>
+                    <li>Each trade has an auto-close time of 30 seconds.</li>
+                    <li>If your prediction is correct when the time expires, you <strong>WIN</strong>.</li>
+                    <li>The payout rate is <strong>84%</strong> of your investment amount.</li>
+                    <li><strong>Example:</strong> If you invest $50 and win, your profit is $42. Total return = $92.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Withdrawal Overlay -->
+        <div id="withdrawal-overlay">
+            <div class="overlay-header">
+                <button class="back-btn" onclick="window.closeWithdrawal()"><i class="fas fa-arrow-left"></i></button>
+                <h2>Withdraw Funds</h2>
+            </div>
+            
+            <div class="bal-card-green">
+                <small>Available Balance</small>
+                <span>$<span id="with-balance-display">0.00</span></span>
+            </div>
+
+            <div class="with-input-wrapper">
+                <span>$</span>
+                <input type="number" id="with-amount-input" class="with-input" placeholder="Amount (Min $5 - Max $300)">
+            </div>
+
+            <button id="btn-withdraw-confirm" class="btn-blue" onclick="window.processWithdrawal()">Confirm Withdrawal</button>
+
+            <!-- Withdrawal Status Box -->
+            <div id="with-status-box" class="with-status-box" style="display: none;">
+                <div class="ws-row">
+                    <span class="ws-label">Code:</span>
+                    <span class="ws-val" id="ws-code">#----</span>
+                </div>
+                <div class="ws-row">
+                    <span class="ws-label">Amount:</span>
+                    <span class="ws-val" id="ws-amount">$0.00</span>
+                </div>
+                <div class="ws-row">
+                    <span class="ws-label">Status:</span>
+                    <span class="ws-val ws-status review" id="ws-status">Under Review</span>
+                </div>
+                <button id="btn-cancel-with" class="btn-cancel-with" onclick="window.cancelWithdrawal()">Cancel Withdrawal</button>
+            </div>
+        </div>
+
+        <div id="result-toast" class="toast">
+            <h3 id="toast-title">WIN</h3>
+            <p>Invested: $<span id="toast-invested">50</span></p>
+            <p>Won: $<span id="toast-won">92.00</span></p>
+        </div>
+        
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">My Recent Deals</div>
+            <div class="sidebar-tabs">
+                <div class="sidebar-tab active">Deals</div>
+            </div>
+            <div class="sidebar-content" id="sidebar-content"></div>
+        </div>
+        
+        <div class="header"> 
+            <div class="header-left">
+                <button class="icon-btn round-btn" onclick="window.openProfile()"><i class="fas fa-user"></i></button>
+                <button class="icon-btn round-btn" onclick="window.openWithdrawal()"><i class="fas fa-wallet"></i></button>
+            </div>
+            <div class="header-center">
+                <div class="balance-box"> 
+                    <div class="amount" id="user-balance">$0.00</div> 
+                </div> 
+                <!-- UPDATE: Open Account Management Icon (Referenced from 165274.jpg) -->
+                <button class="icon-btn switch-btn" onclick="window.openAccountManagement()"><i class="fas fa-arrows-alt-v"></i></button>
+            </div>
+            <button class="icon-btn menu-btn" id="menu-btn"><i class="fas fa-bars"></i></button> 
+        </div> 
+        
+        <div class="sub-header"> 
+            <button class="icon-btn" style="color: #397df5;"><i class="fas fa-database"></i></button> 
+            <div class="currency-btn"> 
+                <span>🇺🇸 EUR / USD</span> 
+                <i class="fas fa-chevron-down"></i> 
+            </div> 
+            <button class="icon-btn"><i class="fas fa-trophy"></i></button> 
+        </div> 
+        
+        <div class="chart-container" id="chart-container"> 
+            <div class="chart-grid"></div> 
+            <canvas id="liveChart"></canvas> 
+            <div class="price-tag" id="priceTag">1.154972</div> 
+        </div> 
+        
+        <div class="bottom-panel"> 
+            <div class="inputs-row"> 
+                <div class="input-box"> 
+                    <button id="btn-minus"><i class="fas fa-minus"></i></button> 
+                    <div class="input-text"> 
+                        <div class="val-wrapper">
+                            <span class="currency-symbol">$</span>
+                            <input type="number" class="val-input" id="invest-input" value="50">
+                        </div>
+                        <span class="lbl">investment</span> 
+                    </div> 
+                    <button id="btn-plus"><i class="fas fa-plus"></i></button> 
+                </div> 
+                <div class="input-box"> 
+                    <button><i class="fas fa-chevron-left"></i></button> 
+                    <div class="input-text"> 
+                        <span class="val" style="display:block; font-size:16px; font-weight:700;">00:00:30</span> 
+                        <span class="lbl">auto close</span> 
+                    </div> 
+                    <button><i class="fas fa-chevron-right"></i></button> 
+                </div> 
+            </div> 
+            <div class="action-buttons"> 
+                <button class="btn btn-sell" onclick="window.placeTrade('sell')"> 
+                    <span>SELL</span> 
+                    <small>84%</small> 
+                </button> 
+                <button class="btn btn-buy" onclick="window.placeTrade('buy')"> 
+                    <span>BUY</span> 
+                    <small>84%</small> 
+                </button> 
+            </div> 
+        </div> 
+    </div> 
+
+    <!-- FIREBASE AND AUTHENTICATION LOGIC -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getDatabase, ref, set, get, child, onValue, onDisconnect } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBbVYFO3mniNa44wUDF9zlpatS8gZ7z1ek",
+            authDomain: "trading-8c43c.firebaseapp.com",
+            projectId: "trading-8c43c",
+            databaseURL: "https://trading-8c43c-default-rtdb.firebaseio.com", 
+            storageBucket: "trading-8c43c.firebasestorage.app",
+            messagingSenderId: "572666042347",
+            appId: "1:572666042347:web:afa05b03ef45be47f4ebae",
+            measurementId: "G-FX8HEJNEFB"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        
+        window.fbDb = db; 
+        window.fbSet = set; 
+        window.fbRef = ref; 
+        window.fbGet = get; 
+        window.fbChild = child; 
+        window.fbOnValue = onValue;
+
+        let myDeviceId = localStorage.getItem('myDeviceId');
+        if(!myDeviceId) { 
+            myDeviceId = Date.now().toString() + Math.random().toString(); 
+            localStorage.setItem('myDeviceId', myDeviceId); 
+        }
+
+        const authOverlay = document.getElementById('auth-overlay'); 
+        const loginBox = document.getElementById('login-box');
+        const registerBox = document.getElementById('register-box'); 
+        const successBox = document.getElementById('success-box');
+
+        document.getElementById('link-create-account').onclick = () => { 
+            loginBox.style.display = 'none'; 
+            registerBox.style.display = 'flex'; 
+        };
+        
+        document.getElementById('link-back-login').onclick = () => { 
+            registerBox.style.display = 'none'; 
+            loginBox.style.display = 'flex'; 
+        };
+        
+        document.getElementById('btn-go-login').onclick = () => {
+            document.getElementById('login-uid').value = document.getElementById('gen-uid').value;
+            document.getElementById('login-pwd').value = document.getElementById('gen-pwd').value;
+            successBox.style.display = 'none'; 
+            loginBox.style.display = 'flex';
+        };
+
+        function generateUID() { 
+            return Math.floor(10000000 + Math.random() * 90000000).toString(); 
+        }
+        
+        function generatePassword() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'; 
+            let pwd = '';
+            for(let i=0; i<8; i++) {
+                pwd += chars.charAt(Math.floor(Math.random() * chars.length)); 
+            }
+            return pwd;
+        }
+
+        document.getElementById('btn-register').onclick = async () => {
+            const name = document.getElementById('reg-name').value.trim(); 
+            const promo = document.getElementById('reg-promo').value.trim();
+            const terms = document.getElementById('reg-terms').checked; 
+            const btn = document.getElementById('btn-register');
+
+            if (!name) {
+                return alert("නම ඇතුලත් කිරීම අනිවාර්යයයි! (Name is required)");
+            }
+            if (!terms) {
+                return alert("කරුණාකර නීතිරීති වලට එකඟ වන්න! (Please agree to rules)");
+            }
+
+            btn.innerText = "Registering..."; 
+            btn.disabled = true;
+            
+            const newUid = generateUID(); 
+            const newPwd = generatePassword();
+
+            try {
+                await set(ref(db, 'users/' + newUid), { 
+                    name: name, 
+                    promo: promo, 
+                    password: newPwd, 
+                    balance: 0.00, 
+                    isLoggedIn: false, 
+                    createdAt: new Date().toISOString() 
+                });
+                
+                document.getElementById('gen-uid').value = newUid; 
+                document.getElementById('gen-pwd').value = newPwd;
+                document.getElementById('reg-name').value = ''; 
+                document.getElementById('reg-promo').value = ''; 
+                document.getElementById('reg-terms').checked = false;
+                
+                registerBox.style.display = 'none'; 
+                successBox.style.display = 'flex';
+                
+            } catch (error) { 
+                console.error(error); 
+                alert("Error connecting to database.");
+            } finally { 
+                btn.innerText = "Register"; 
+                btn.disabled = false; 
+            }
+        };
+
+        function loadSavedAccounts() {
+            const saved = JSON.parse(localStorage.getItem('tradingAccounts')) || [];
+            const container = document.getElementById('saved-accounts-container'); 
+            const list = document.getElementById('accounts-list');
+            
+            if (saved.length > 0) {
+                container.style.display = 'block'; 
+                list.innerHTML = '';
+                
+                saved.forEach(acc => {
+                    const item = document.createElement('div'); 
+                    item.className = 'account-item';
+                    item.innerHTML = `<span><i class="fas fa-user-circle"></i> ID: ${acc.uid}</span>`;
+                    
+                    item.onclick = () => { 
+                        document.getElementById('login-uid').value = acc.uid; 
+                        document.getElementById('login-pwd').value = acc.pwd; 
+                    };
+                    
+                    list.appendChild(item);
+                });
+                
+                document.getElementById('login-uid').value = saved[0].uid; 
+                document.getElementById('login-pwd').value = saved[0].pwd;
+            } else { 
+                container.style.display = 'none'; 
+            }
+        }
+        
+        function saveAccountLocally(uid, pwd) {
+            let saved = JSON.parse(localStorage.getItem('tradingAccounts')) || [];
+            saved = saved.filter(acc => acc.uid !== uid); 
+            saved.unshift({ uid, pwd }); 
+            localStorage.setItem('tradingAccounts', JSON.stringify(saved));
+        }
+
+        document.getElementById('btn-login').onclick = async () => {
+            const uid = document.getElementById('login-uid').value.trim(); 
+            const pwd = document.getElementById('login-pwd').value.trim();
+            const btn = document.getElementById('btn-login');
+
+            if (!uid || !pwd) {
+                return alert("කරුණාකර User ID සහ Password ඇතුලත් කරන්න.");
+            }
+            
+            btn.innerText = "Logging in..."; 
+            btn.disabled = true;
+
+            try {
+                const snapshot = await get(child(ref(db), `users/${uid}`));
+                if (snapshot.exists()) {
+                    const userData = snapshot.val();
+                    if (userData.password === pwd) {
+                        
+                        if (userData.isLoggedIn === true && userData.currentDevice && userData.currentDevice !== myDeviceId) {
+                            btn.innerText = "Login"; 
+                            btn.disabled = false;
+                            return alert("Already device login! (මෙම ගිණුම දැනටමත් වෙනත් ඩිවයිස් එකක ලොග් වී ඇත)");
+                        }
+                        
+                        saveAccountLocally(uid, pwd);
+                        window.activeSession = { uid: uid, name: userData.name }; 
+                        localStorage.setItem('activeSession', JSON.stringify(window.activeSession));
+                        
+                        await set(ref(db, `users/${uid}/currentDevice`), myDeviceId); 
+                        await set(ref(db, `users/${uid}/isLoggedIn`), true);
+                        onDisconnect(ref(db, `users/${uid}/isLoggedIn`)).set(false);
+
+                        window.setupProfileData(uid, userData.name); 
+                        window.loadTradeHistory(); 
+                        window.loadAlgorithmStats(); // NEW: Load user Win/Loss Stats for rigged algo
+                        window.loadTransactions(); // NEW: Load transaction history for Account Management
+                        window.restoreWithdrawalState();
+                        
+                        onValue(ref(db, `users/${uid}/balance`), (snap) => {
+                            let bal = snap.val(); 
+                            if(bal === null) bal = 0.00; 
+                            
+                            // Detect Admin Deposit (Balance went up, but not from user internal actions)
+                            if (window.lastKnownBalance !== undefined && bal > window.lastKnownBalance && !window.isInternalBalanceChange) {
+                                let diff = bal - window.lastKnownBalance;
+                                window.logTransaction('deposit', diff);
+                            }
+                            
+                            window.lastKnownBalance = bal;
+                            window.isInternalBalanceChange = false; // Reset flag after processing
+                            window.updateBalance(bal);
+                        });
+                        
+                        authOverlay.style.opacity = '0'; 
+                        setTimeout(() => { 
+                            authOverlay.style.display = 'none'; 
+                        }, 300);
+                        
+                    } else { 
+                        alert("Password එක වැරදියි!"); 
+                    }
+                } else { 
+                    alert("මෙම User ID එක සොයාගත නොහැක!"); 
+                }
+            } catch (error) { 
+                console.error(error); 
+                alert("Error connecting to server.");
+            } finally { 
+                btn.innerText = "Login"; 
+                btn.disabled = false; 
+            }
+        };
+
+        const session = JSON.parse(localStorage.getItem('activeSession'));
+        
+        if(session) {
+            window.activeSession = session; 
+            authOverlay.style.display = 'none';
+            
+            set(ref(db, `users/${session.uid}/currentDevice`), myDeviceId); 
+            set(ref(db, `users/${session.uid}/isLoggedIn`), true);
+            onDisconnect(ref(db, `users/${session.uid}/isLoggedIn`)).set(false);
+
+            window.setupProfileData(session.uid, session.name); 
+            window.loadTradeHistory(); 
+            window.loadAlgorithmStats(); // NEW
+            window.loadTransactions(); // NEW
+            window.restoreWithdrawalState();
+            
+            onValue(ref(db, `users/${session.uid}/balance`), (snap) => {
+                let bal = snap.val(); 
+                if(bal === null) bal = 0.00; 
+                
+                // Detect Admin Deposit (Balance went up, but not from user internal actions)
+                if (window.lastKnownBalance !== undefined && bal > window.lastKnownBalance && !window.isInternalBalanceChange) {
+                    let diff = bal - window.lastKnownBalance;
+                    window.logTransaction('deposit', diff);
+                }
+                
+                window.lastKnownBalance = bal;
+                window.isInternalBalanceChange = false; // Reset flag after processing
+                window.updateBalance(bal);
+            });
+        } else { 
+            loadSavedAccounts(); 
+        }
+    </script>
+
+    <!-- UI Interactions & Trading/Withdrawal Logic -->
+    <script>
+        let userBalance = 0.00; 
+        window.lastKnownBalance = undefined; // For tracking deposits
+        window.isInternalBalanceChange = false; // To differentiate Admin Deposit vs App behavior
+        window.userStats = { invested: 0, won: 0 }; // Used for 35% Algorithmic Cap
+
+        let myActiveTrades = []; 
+        let tradeHistory = []; 
+        let isSidebarOpen = false;
+        
+        const balanceEl = document.getElementById('user-balance');
+
+        window.updateBalance = function(newBal) {
+            userBalance = newBal; 
+            balanceEl.innerText = `$${userBalance.toFixed(2)}`; 
+            balanceEl.style.color = '#fff';
+            
+            setTimeout(() => {
+                balanceEl.style.color = '#ff9800';
+            }, 300);
+            
+            if(document.getElementById('withdrawal-overlay').style.display === 'flex') {
+                document.getElementById('with-balance-display').innerText = userBalance.toFixed(2);
+            }
+            if(document.getElementById('account-overlay').style.display === 'flex') {
+                document.getElementById('acc-balance-display').innerText = `$${userBalance.toFixed(2)}`;
+            }
+        }
+
+        // --- NEW: Account Management & Transaction Logs ---
+        window.userTransactions = [];
+
+        function getFormattedDate() {
+            let d = new Date();
+            return `${d.getFullYear()}/${(d.getMonth()+1).toString().padStart(2,'0')}/${d.getDate().toString().padStart(2,'0')}`;
+        }
+
+        window.loadTransactions = async function() {
+            if (window.activeSession && window.fbGet && window.fbDb) {
+                try {
+                    const snap = await window.fbGet(window.fbChild(window.fbRef(window.fbDb), `users/${window.activeSession.uid}/transactions`));
+                    if(snap.exists()) { 
+                        window.userTransactions = snap.val() || []; 
+                        window.renderTransactions();
+                    }
+                } catch(e) { console.error(e); }
+            }
+        }
+
+        window.logTransaction = function(type, amount) {
+            let tx = {
+                id: Date.now(),
+                type: type,
+                amount: amount,
+                date: getFormattedDate()
+            };
+            window.userTransactions.push(tx);
+            window.renderTransactions();
+            
+            if(window.fbSet && window.activeSession) {
+                window.fbSet(window.fbRef(window.fbDb, `users/${window.activeSession.uid}/transactions`), window.userTransactions);
+            }
+        }
+
+        window.renderTransactions = function() {
+            const list = document.getElementById('transaction-list');
+            if(window.userTransactions.length === 0) {
+                list.innerHTML = `<div class="empty-tx">No transactions yet.</div>`;
+                return;
+            }
+            
+            let html = '';
+            // Newest at the top
+            let reversedList = [...window.userTransactions].reverse();
+            
+            reversedList.forEach(tx => {
+                let cardClass = tx.type === 'deposit' ? 'deposit' : 'withdrawal';
+                let title = tx.type === 'deposit' ? 'Admin Deposit' : 'Withdrawal Approved';
+                
+                html += `
+                    <div class="tx-card ${cardClass}">
+                        <div class="tx-info">
+                            <span class="tx-title">${title}</span>
+                            <span class="tx-date">${tx.date}</span>
+                        </div>
+                        <div class="tx-amount">${tx.amount.toFixed(2)}</div>
+                    </div>
+                `;
+            });
+            list.innerHTML = html;
+        }
+
+        window.openAccountManagement = function() {
+            document.getElementById('account-overlay').style.display = 'flex';
+            document.getElementById('acc-balance-display').innerText = `$${userBalance.toFixed(2)}`;
+            window.renderTransactions();
+        }
+        
+        window.closeAccountManagement = function() { 
+            document.getElementById('account-overlay').style.display = 'none'; 
+        }
+
+        // --- NEW: Load Algorithm Stats ---
+        window.loadAlgorithmStats = async function() {
+            if (window.activeSession && window.fbGet && window.fbDb) {
+                try {
+                    const snap = await window.fbGet(window.fbChild(window.fbRef(window.fbDb), `users/${window.activeSession.uid}/stats`));
+                    if(snap.exists()) { 
+                        window.userStats = snap.val(); 
+                    } else {
+                        window.userStats = { invested: 0, won: 0 };
+                    }
+                } catch(e) { console.error(e); }
+            }
+        }
+
+        window.loadTradeHistory = async function() {
+            if (window.activeSession) {
+                let saved = localStorage.getItem('tradeHistory_' + window.activeSession.uid);
+                if (saved) { 
+                    tradeHistory = JSON.parse(saved); 
+                }
+                
+                if(window.fbGet && window.fbDb) {
+                    try {
+                        const snap = await window.fbGet(window.fbChild(window.fbRef(window.fbDb), `users/${window.activeSession.uid}/tradeHistory`));
+                        if(snap.exists()) { 
+                            tradeHistory = snap.val() || []; 
+                            localStorage.setItem('tradeHistory_' + window.activeSession.uid, JSON.stringify(tradeHistory)); 
+                        }
+                    } catch(e) {
+                        console.error(e);
+                    }
+                }
+                
+                if(isSidebarOpen) {
+                    renderSidebar();
+                }
+            }
+        }
+
+        // --- Profile & Rules UI ---
+        window.setupProfileData = function(uid, name) { 
+            document.getElementById('display-name').innerText = name; 
+            document.getElementById('display-uid').innerText = uid; 
+        }
+        
+        window.openProfile = function() { 
+            document.getElementById('profile-overlay').style.display = 'flex'; 
+        }
+        
+        window.closeProfile = function() { 
+            document.getElementById('profile-overlay').style.display = 'none'; 
+        }
+        
+        window.openRules = function() { 
+            document.getElementById('rules-overlay').style.display = 'flex'; 
+        }
+        
+        window.closeRules = function() { 
+            document.getElementById('rules-overlay').style.display = 'none'; 
+        }
+        
+        window.copyUID = function() { 
+            navigator.clipboard.writeText(document.getElementById('display-uid').innerText).then(() => { 
+                alert("User ID copied to clipboard!"); 
+            }); 
+        }
+        
+        window.appLogout = function() {
+            if(window.activeSession && window.fbSet && window.fbDb) { 
+                window.fbSet(window.fbRef(window.fbDb, `users/${window.activeSession.uid}/isLoggedIn`), false); 
+            }
+            localStorage.removeItem('activeSession'); 
+            location.reload(); 
+        }
+
+        // --- WITHDRAWAL LOGIC ---
+        let currentWithdrawalTimer = null;
+        window.pendingWithdrawalAmount = 0;
+        window.currentWithdrawalCode = null;
+
+        window.openWithdrawal = function() {
+            document.getElementById('withdrawal-overlay').style.display = 'flex';
+            document.getElementById('with-balance-display').innerText = userBalance.toFixed(2);
+        }
+        
+        window.closeWithdrawal = function() { 
+            document.getElementById('withdrawal-overlay').style.display = 'none'; 
+        }
+
+        window.processWithdrawal = function() {
+            let amount = parseFloat(document.getElementById('with-amount-input').value);
+            
+            if(isNaN(amount) || amount < 5 || amount > 300) {
+                return alert("ඔබට ලබා ගත හැක්කේ $5 සිට $300 දක්වා මුදලක් පමණි! (Min $5, Max $300)");
+            }
+            if(amount > userBalance) {
+                return alert("ඔබගේ ගිණුමේ ප්‍රමාණවත් මුදල් නොමැත! (Insufficient Balance)");
+            }
+            if(window.pendingWithdrawalAmount > 0) {
+                return alert("ඔබට දැනටමත් Pending Withdrawal එකක් ඇත. කරුණාකර එය අවසන් වන තෙක් සිටින්න.");
+            }
+
+            window.isInternalBalanceChange = true; // Tell listener this is NOT an admin deposit
+            let newBal = userBalance - amount;
+            
+            if(window.fbSet && window.activeSession) {
+                window.fbSet(window.fbRef(window.fbDb, `users/${window.activeSession.uid}/balance`), newBal);
+            } else {
+                window.updateBalance(newBal); 
+            }
+
+            window.pendingWithdrawalAmount = amount;
+            document.getElementById('with-amount-input').value = '';
+
+            window.currentWithdrawalCode = Math.floor(1000 + Math.random() * 9000).toString();
+            localStorage.setItem('pendingWithdrawal_' + window.activeSession.uid, window.currentWithdrawalCode);
+            
+            // Push to Firebase as 'review'
+            if(window.fbSet && window.activeSession) {
+                window.fbSet(window.fbRef(window.fbDb, `withdrawals/${window.currentWithdrawalCode}`), {
+                    amount: amount, 
+                    status: 'review', 
+                    uid: window.activeSession.uid, 
+                    timestamp: Date.now()
+                });
+            }
+            
+            document.getElementById('ws-code').innerText = "#----";
+            document.getElementById('ws-amount').innerText = "$" + amount.toFixed(2);
+            
+            let statusEl = document.getElementById('ws-status');
+            statusEl.innerText = "Under Review"; 
+            statusEl.className = "ws-val ws-status review";
+            
+            document.getElementById('btn-cancel-with').style.display = 'block';
+            document.getElementById('with-status-box').style.display = 'block';
+
+            let delay = Math.floor(Math.random() * 5000) + 10000; 
+            
+            currentWithdrawalTimer = setTimeout(() => {
+                statusEl.innerText = "Approved"; 
+                statusEl.className = "ws-val ws-status approved";
+                document.getElementById('ws-code').innerText = "#" + window.currentWithdrawalCode; 
+                document.getElementById('btn-cancel-with').style.display = 'none';
+                
+                // Set to 'pending' so Mobcash can pick it up
+                if(window.fbSet && window.activeSession) {
+                    window.fbSet(window.fbRef(window.fbDb, `withdrawals/${window.currentWithdrawalCode}/status`), 'pending');
+                }
+            }, delay);
+
+            window.listenToWithdrawalStatus(window.currentWithdrawalCode);
+        }
+
+        window.cancelWithdrawal = function() {
+            if(currentWithdrawalTimer) {
+                clearTimeout(currentWithdrawalTimer);
+            }
+            
+            if(window.pendingWithdrawalAmount > 0 && window.currentWithdrawalCode) {
+                
+                window.isInternalBalanceChange = true; // Tell listener this is NOT an admin deposit
+                let newBal = userBalance + window.pendingWithdrawalAmount;
+                
+                if(window.fbSet && window.activeSession) {
+                    window.fbSet(window.fbRef(window.fbDb, `users/${window.activeSession.uid}/balance`), newBal);
+                    window.fbSet(window.fbRef(window.fbDb, `withdrawals/${window.currentWithdrawalCode}/status`), 'canceled');
+                } else {
+                    window.updateBalance(newBal);
+                }
+                
+                window.pendingWithdrawalAmount = 0; 
+                window.currentWithdrawalCode = null;
+                localStorage.removeItem('pendingWithdrawal_' + window.activeSession.uid);
+                
+                document.getElementById('with-status-box').style.display = 'none';
+                alert("Withdrawal Canceled! (ඔබගේ මුදල් නැවත ගිණුමට එකතු කරන ලදී)");
+            }
+        }
+
+        // Restore Unfinished Withdrawals when user logs in / refreshes
+        window.restoreWithdrawalState = function() {
+            let savedCode = localStorage.getItem('pendingWithdrawal_' + window.activeSession.uid);
+            
+            if(savedCode && window.fbGet) {
+                window.fbGet(window.fbChild(window.fbRef(window.fbDb), `withdrawals/${savedCode}`)).then(snap => {
+                    if(snap.exists()) {
+                        let data = snap.val();
+                        
+                        if(data.status === 'pending' || data.status === 'review') {
+                            window.currentWithdrawalCode = savedCode;
+                            window.pendingWithdrawalAmount = data.amount;
+                            document.getElementById('ws-amount').innerText = "$" + data.amount.toFixed(2);
+                            
+                            let statusEl = document.getElementById('ws-status');
+                            
+                            if(data.status === 'review') {
+                                document.getElementById('ws-code').innerText = "#----";
+                                statusEl.innerText = "Under Review"; 
+                                statusEl.className = "ws-val ws-status review";
+                                document.getElementById('btn-cancel-with').style.display = 'block';
+                                
+                                currentWithdrawalTimer = setTimeout(() => {
+                                    statusEl.innerText = "Approved"; 
+                                    statusEl.className = "ws-val ws-status approved";
+                                    document.getElementById('ws-code').innerText = "#" + window.currentWithdrawalCode;
+                                    document.getElementById('btn-cancel-with').style.display = 'none';
+                                    window.fbSet(window.fbRef(window.fbDb, `withdrawals/${window.currentWithdrawalCode}/status`), 'pending');
+                                }, 5000);
+                                
+                            } else if(data.status === 'pending') {
+                                document.getElementById('ws-code').innerText = "#" + window.currentWithdrawalCode;
+                                statusEl.innerText = "Approved"; 
+                                statusEl.className = "ws-val ws-status approved";
+                                document.getElementById('btn-cancel-with').style.display = 'none';
+                            }
+                            
+                            document.getElementById('with-status-box').style.display = 'block';
+                            window.listenToWithdrawalStatus(savedCode);
+                        }
+                    }
+                });
+            }
+        }
+
+        // Auto-remove box if Mobcash Admin successfully withdraws it
+        window.listenToWithdrawalStatus = function(code) {
+            window.fbOnValue(window.fbRef(window.fbDb, `withdrawals/${code}/status`), (snap) => {
+                if(snap.exists()) {
+                    if(snap.val() === 'approved' && window.pendingWithdrawalAmount > 0) { 
+                        
+                        // NEW: Log the approved withdrawal as a Red Card Transaction
+                        window.logTransaction('withdrawal', window.pendingWithdrawalAmount);
+
+                        let statusEl = document.getElementById('ws-status');
+                        statusEl.innerText = "Paid to Wallet"; 
+                        statusEl.style.color = "#397df5"; 
+                        
+                        setTimeout(() => {
+                            document.getElementById('with-status-box').style.display = 'none';
+                            window.pendingWithdrawalAmount = 0; 
+                            window.currentWithdrawalCode = null;
+                            localStorage.removeItem('pendingWithdrawal_' + window.activeSession.uid);
+                        }, 5000);
+                    }
+                }
+            });
+        }
+
+        // --- Sidebar & Trading Inputs ---
+        const menuBtn = document.getElementById('menu-btn'); 
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebar-overlay'); 
+        const sidebarContent = document.getElementById('sidebar-content');
+        
+        const dateOptions = { day: 'numeric', month: 'short', year: 'numeric' }; 
+        const todayStr = new Date().toLocaleDateString('en-GB', dateOptions);
+
+        function openSidebar() { 
+            isSidebarOpen = true; 
+            sidebar.classList.add('active'); 
+            sidebarOverlay.classList.add('active'); 
+            renderSidebar(); 
+        }
+        
+        function closeSidebar() { 
+            isSidebarOpen = false; 
+            sidebar.classList.remove('active'); 
+            sidebarOverlay.classList.remove('active'); 
+        }
+        
+        menuBtn.addEventListener('click', openSidebar); 
+        sidebarOverlay.addEventListener('click', closeSidebar);
+
+        function renderSidebar() {
+            let html = '';
+            
+            if (myActiveTrades.length > 0) {
+                html += `<div class="deal-section-title">Opened deals</div>`;
+                
+                let activeReversed = myActiveTrades.slice().reverse();
+                activeReversed.forEach(t => {
+                    let icon = t.type === 'buy' ? '<i class="fas fa-chevron-up deal-icon buy"></i>' : '<i class="fas fa-chevron-down deal-icon sell"></i>';
+                    html += `
+                        <div class="deal-item">
+                            <div class="deal-progress-bg" id="prog-${t.id}"></div>
+                            <div class="deal-content">
+                                <div class="deal-left">
+                                    ${icon}
+                                    <div class="deal-details">
+                                        <div>EUR / USD</div>
+                                        <small>Asset rate: ${t.entryPrice.toFixed(5)}</small>
+                                    </div>
+                                </div>
+                                <div class="deal-right">
+                                    <div class="deal-payout win">+$${(t.amount * 1.84).toFixed(2)}</div>
+                                    <small>$${t.amount.toFixed(2)}</small>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            
+            if (tradeHistory.length > 0) {
+                html += `<div class="deal-section-title">${todayStr}</div>`;
+                
+                tradeHistory.forEach(t => {
+                    let icon = t.type === 'buy' ? '<i class="fas fa-chevron-up deal-icon buy"></i>' : '<i class="fas fa-chevron-down deal-icon sell"></i>';
+                    let payoutClass = t.isWin ? 'win' : 'loss'; 
+                    let payoutText = t.isWin ? `+$${t.wonAmount.toFixed(2)}` : `$0.00`;
+                    
+                    html += `
+                        <div class="deal-item">
+                            <div class="deal-content">
+                                <div class="deal-left">
+                                    ${icon}
+                                    <div class="deal-details">
+                                        <div>EUR / USD</div>
+                                        <small>${t.formattedTime}</small>
+                                    </div>
+                                </div>
+                                <div class="deal-right">
+                                    <div class="deal-payout ${payoutClass}">${payoutText}</div>
+                                    <small>$${t.amount.toFixed(2)}</small>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            
+            sidebarContent.innerHTML = html;
+        }
+
+        let toastTimeout; 
+        const toastEl = document.getElementById('result-toast'); 
+        const titleEl = document.getElementById('toast-title');
+        const investEl = document.getElementById('toast-invested'); 
+        const wonEl = document.getElementById('toast-won');
+
+        function showResultToast(isWin, invested, wonAmount) {
+            titleEl.innerText = isWin ? 'WIN' : 'LOST'; 
+            investEl.innerText = invested; 
+            wonEl.innerText = wonAmount.toFixed(2);
+            toastEl.className = `toast show ${isWin ? 'win' : 'loss'}`;
+            
+            clearTimeout(toastTimeout); 
+            toastTimeout = setTimeout(() => { 
+                toastEl.className = 'toast'; 
+            }, 3500);
+        }
+
+        const investInput = document.getElementById('invest-input'); 
+        const btnMinus = document.getElementById('btn-minus'); 
+        const btnPlus = document.getElementById('btn-plus');
+        
+        function updateInvestment(val) { 
+            let num = parseInt(val); 
+            if (isNaN(num)) num = 1; 
+            if (num < 1) num = 1; 
+            if (num > 150) num = 150; 
+            investInput.value = num; 
+        }
+        
+        btnMinus.addEventListener('click', () => updateInvestment((parseInt(investInput.value) || 0) - 1)); 
+        btnPlus.addEventListener('click', () => updateInvestment((parseInt(investInput.value) || 0) + 1));
+        investInput.addEventListener('blur', () => updateInvestment(investInput.value)); 
+        investInput.addEventListener('keypress', (e) => { 
+            if (e.key === 'Enter') {
+                investInput.blur();
+            }
+        });
+
+        window.placeTrade = function(type) {
+            let amount = parseInt(investInput.value) || 1;
+            
+            if (amount > userBalance) { 
+                alert("Insufficient balance! (ඔබගේ ගිණුමේ ප්‍රමාණවත් මුදල් නොමැත)"); 
+                return; 
+            }
+            
+            window.isInternalBalanceChange = true; // Tell listener this is NOT an admin deposit
+            let newBal = userBalance - amount;
+            if(window.fbSet && window.activeSession) { 
+                window.fbSet(window.fbRef(window.fbDb, `users/${window.activeSession.uid}/balance`), newBal); 
+            }
+            
+            let now = new Date();
+            myActiveTrades.push({ 
+                id: Date.now() + Math.random(), 
+                type: type, 
+                amount: amount, 
+                entryPrice: currentPrice, 
+                x: headX, 
+                startTime: now.getTime(), 
+                duration: 30000, 
+                formattedTime: now.toLocaleTimeString('en-US', { hour12: false }) 
+            });
+            
+            if (isSidebarOpen) {
+                renderSidebar();
+            }
+        }
+
+        // --- FULL CHART LOGIC WITH PRE-FILLED HISTORY ---
+        const avatars = [];
+        
+        for (let i = 1; i <= 20; i++) { 
+            let img = new Image(); 
+            let gender = i % 2 === 0 ? 'men' : 'women'; 
+            img.src = `https://randomuser.me/api/portraits/${gender}/${i}.jpg`; 
+            avatars.push(img); 
+        }
+        
+        for (let i = 0; i < 5; i++) {
+            avatars.push(null);
+        }
+
+        const canvas = document.getElementById('liveChart'); 
+        const ctx = canvas.getContext('2d'); 
+        const chartContainer = document.getElementById('chart-container'); 
+        const priceTag = document.getElementById('priceTag'); 
+        
+        const HEAD_X_RATIO = 0.75; 
+        let headX = 0; 
+        let points = []; 
+        let mockTrades = []; 
+        const speed = 0.18; 
+        let viewOffsetX = 0; 
+        let isDragging = false; 
+        let dragStartX = 0; 
+        let dragStartOffset = 0; 
+        let maxHistory = 0; 
+        
+        let currentPrice = 1.154972; 
+        let targetPrice = currentPrice; 
+        let currentMinY = currentPrice - 0.0002; 
+        let currentMaxY = currentPrice + 0.0002; 
+        let lastPriceUpdateTime = 0; 
+        let displayedPrice = currentPrice.toFixed(6);
+        
+        function generateMockTrade(x_pos, price) {
+            const type = Math.random() > 0.5 ? 'buy' : 'sell'; 
+            const amount = Math.floor(Math.random() * 150) + 1;
+            const avatar = avatars[Math.floor(Math.random() * avatars.length)]; 
+            
+            mockTrades.push({ 
+                x: x_pos, 
+                price: price, 
+                type: type, 
+                amount: amount, 
+                avatar: avatar 
+            });
+        }
+
+        function resize() { 
+            canvas.width = chartContainer.clientWidth; 
+            canvas.height = chartContainer.clientHeight; 
+            headX = canvas.width * HEAD_X_RATIO; 
+            maxHistory = canvas.width * 3; 
+            
+            if (points.length === 0) {
+                let tempPoints = []; 
+                let simPrice = currentPrice; 
+                let simTarget = currentPrice;
+                
+                for (let i = -maxHistory; i <= headX; i += speed) {
+                    if (Math.random() < 0.02) { 
+                        let volatility = 0.00015; 
+                        simTarget = simPrice + (Math.random() - 0.5) * volatility; 
+                    } 
+                    simPrice += (simTarget - simPrice) * 0.025; 
+                    simPrice += (Math.random() - 0.5) * 0.000005; 
+                    tempPoints.push({ x: i, y: simPrice });
+                }
+                
+                points = tempPoints; 
+                currentPrice = simPrice; 
+                targetPrice = simTarget;
+                
+                for(let i=0; i < points.length; i++) { 
+                    if (points[i].x < headX - 50 && Math.random() < 0.006) { 
+                        generateMockTrade(points[i].x, points[i].y); 
+                    } 
+                }
+            }
+        } 
+        
+        window.addEventListener('resize', resize); 
+        resize(); 
+        
+        function updatePrice() { 
+            if (Math.random() < 0.02) { 
+                let volatility = 0.00015; 
+                targetPrice = currentPrice + (Math.random() - 0.5) * volatility; 
+            } 
+            currentPrice += (targetPrice - currentPrice) * 0.025; 
+            currentPrice += (Math.random() - 0.5) * 0.000005; 
+        } 
+        
+        chartContainer.addEventListener('pointerdown', (e) => { 
+            isDragging = true; 
+            chartContainer.setPointerCapture(e.pointerId); 
+            dragStartX = e.clientX; 
+            dragStartOffset = viewOffsetX; 
+        }); 
+        
+        chartContainer.addEventListener('pointermove', (e) => { 
+            if (!isDragging) return; 
+            const dx = e.clientX - dragStartX; 
+            const maxOffset = points.length ? Math.max(0, -points[0].x) : 0; 
+            viewOffsetX = Math.max(0, Math.min(dragStartOffset + dx, maxOffset)); 
+        }); 
+        
+        chartContainer.addEventListener('pointerup', () => { 
+            isDragging = false; 
+        }); 
+        
+        chartContainer.addEventListener('pointercancel', () => { 
+            isDragging = false; 
+        }); 
+        
+        function animate() { 
+            updatePrice(); 
+            const now = Date.now();
+            
+            if (Math.random() < 0.01) {
+                generateMockTrade(headX, currentPrice);
+            }
+
+            for (let i = 0; i < points.length; i++) {
+                points[i].x -= speed; 
+            }
+            
+            while (points.length > 0 && points[0].x < -maxHistory) {
+                points.shift(); 
+            }
+            
+            points.push({ x: headX, y: currentPrice }); 
+            
+            for (let i = 0; i < mockTrades.length; i++) {
+                mockTrades[i].x -= speed; 
+            }
+            
+            while (mockTrades.length > 0 && mockTrades[0].x < -maxHistory) {
+                mockTrades.shift();
+            }
+
+            for (let i = myActiveTrades.length - 1; i >= 0; i--) {
+                let t = myActiveTrades[i]; 
+                t.x -= speed; 
+                
+                if (isSidebarOpen) { 
+                    let progEl = document.getElementById(`prog-${t.id}`); 
+                    if (progEl) { 
+                        let percent = ((now - t.startTime) / t.duration) * 100; 
+                        if (percent > 100) percent = 100; 
+                        progEl.style.width = `${percent}%`; 
+                    } 
+                }
+                
+                if (now - t.startTime >= t.duration) {
+                    
+                    // --- RIGGED ALGORITHM LOGIC (35% Win Cap) ---
+                    // "වින් කරන 35/- ගෙවන්න ඔනේ අනිවාර්යයෙන් ම සයිට් ලබය සැම 65/- ක් තිබෙන්න ඔනේ"
+                    // Users are only allowed to win a maximum of 35% of the total amount they have ever invested.
+                    window.userStats.invested += t.amount;
+                    let potentialWinAmount = t.amount * 1.84;
+                    let allowedWinTotal = window.userStats.invested * 0.35; // The 35% Cap Threshold
+                    
+                    let isNaturalWin = false; 
+                    if (t.type === 'buy' && currentPrice > t.entryPrice) {
+                        isNaturalWin = true; 
+                    } else if (t.type === 'sell' && currentPrice < t.entryPrice) {
+                        isNaturalWin = true;
+                    }
+
+                    let isWin = false;
+
+                    // If user naturally won their prediction, check if the algorithm allows it
+                    if (isNaturalWin) {
+                        if ((window.userStats.won + potentialWinAmount) <= allowedWinTotal) {
+                            isWin = true; // Allowed to win (We have enough "lost money" in the pool to pay them)
+                        } else {
+                            // Force Loss: Manipulate the final chart price to ensure they lose their prediction
+                            isWin = false;
+                            currentPrice = (t.type === 'buy') ? t.entryPrice - 0.00005 : t.entryPrice + 0.00005;
+                            targetPrice = currentPrice; // Snap the target to reflect manipulation
+                        }
+                    } else {
+                        // User naturally lost. The site keeps 100% of this, which funds future 35% wins.
+                        isWin = false;
+                    }
+
+                    t.isWin = isWin; 
+                    t.wonAmount = isWin ? potentialWinAmount : 0;
+                    
+                    if (isWin) {
+                        window.userStats.won += potentialWinAmount;
+                        
+                        window.isInternalBalanceChange = true; // Tell listener this is NOT an admin deposit
+                        let newBal = userBalance + t.wonAmount;
+                        if(window.fbSet && window.activeSession) { 
+                            window.fbSet(window.fbRef(window.fbDb, `users/${window.activeSession.uid}/balance`), newBal); 
+                        }
+                        showResultToast(true, t.amount, t.wonAmount);
+                    } else { 
+                        showResultToast(false, t.amount, 0); 
+                    }
+
+                    // Update Algorithm Stats in Database
+                    if(window.fbSet && window.activeSession) {
+                        window.fbSet(window.fbRef(window.fbDb, `users/${window.activeSession.uid}/stats`), window.userStats);
+                    }
+                    
+                    tradeHistory.unshift(t); 
+                    
+                    if (tradeHistory.length > 30) {
+                        tradeHistory.pop(); 
+                    }
+                    
+                    if(window.activeSession) { 
+                        localStorage.setItem('tradeHistory_' + window.activeSession.uid, JSON.stringify(tradeHistory)); 
+                        if(window.fbSet) { 
+                            window.fbSet(window.fbRef(window.fbDb, `users/${window.activeSession.uid}/tradeHistory`), tradeHistory); 
+                        } 
+                    }
+                    
+                    myActiveTrades.splice(i, 1); 
+                    
+                    if (isSidebarOpen) {
+                        renderSidebar();
+                    }
+                }
+            }
+            
+            drawChart(); 
+            requestAnimationFrame(animate); 
+        } 
+        
+        function drawChart() { 
+            ctx.clearRect(0, 0, canvas.width, canvas.height); 
+            
+            if (points.length < 2) return; 
+            
+            const leftBound = -viewOffsetX - 10; 
+            const rightBound = canvas.width - viewOffsetX + 10; 
+            let actualMin = Infinity, actualMax = -Infinity; 
+            let found = 0; 
+            
+            for (let i = 0; i < points.length; i++) { 
+                const x = points[i].x; 
+                if (x >= leftBound && x <= rightBound) { 
+                    const y = points[i].y; 
+                    if (y < actualMin) actualMin = y; 
+                    if (y > actualMax) actualMax = y; 
+                    found++; 
+                } 
+            } 
+            
+            if (found === 0) { 
+                for (let i = 0; i < points.length; i++) { 
+                    const y = points[i].y; 
+                    if (y < actualMin) actualMin = y; 
+                    if (y > actualMax) actualMax = y; 
+                } 
+            } 
+            
+            let padding = (actualMax - actualMin) * 0.5; 
+            
+            if (padding === 0) {
+                padding = 0.0001; 
+            }
+            
+            currentMinY += (actualMin - padding - currentMinY) * 0.05; 
+            currentMaxY += (actualMax + padding - currentMaxY) * 0.05; 
+            let range = currentMaxY - currentMinY; 
+            
+            function getY(price) { 
+                return canvas.height - ((price - currentMinY) / range) * canvas.height; 
+            } 
+            
+            ctx.save(); 
+            ctx.translate(viewOffsetX, 0); 
+            
+            ctx.beginPath(); 
+            ctx.moveTo(points[0].x, canvas.height); 
+            
+            for (let i = 0; i < points.length; i++) {
+                ctx.lineTo(points[i].x, getY(points[i].y)); 
+            }
+            
+            ctx.lineTo(headX, canvas.height); 
+            
+            let gradient = ctx.createLinearGradient(0, 0, 0, canvas.height); 
+            gradient.addColorStop(0, 'rgba(57, 125, 245, 0.3)'); 
+            gradient.addColorStop(1, 'rgba(57, 125, 245, 0.0)'); 
+            ctx.fillStyle = gradient; 
+            ctx.fill(); 
+            
+            ctx.beginPath(); 
+            for (let i = 0; i < points.length; i++) { 
+                if (i === 0) {
+                    ctx.moveTo(points[i].x, getY(points[i].y)); 
+                } else {
+                    ctx.lineTo(points[i].x, getY(points[i].y)); 
+                }
+            } 
+            ctx.strokeStyle = '#397df5'; 
+            ctx.lineWidth = 2.5; 
+            ctx.stroke(); 
+            
+            for (let i = 0; i < myActiveTrades.length; i++) {
+                let t = myActiveTrades[i]; 
+                let ty = getY(t.entryPrice); 
+                let color = t.type === 'buy' ? '#41c46e' : '#e6524d';
+                
+                ctx.beginPath(); 
+                ctx.moveTo(t.x, ty); 
+                ctx.lineTo(t.x + (canvas.width * 2), ty); 
+                ctx.strokeStyle = color; 
+                ctx.lineWidth = 3; 
+                ctx.stroke();
+                
+                let textX = headX + 15; 
+                if (textX < t.x + 10) {
+                    textX = t.x + 10; 
+                }
+                
+                ctx.fillStyle = color; 
+                ctx.font = 'bold 12px Inter'; 
+                ctx.textAlign = 'left'; 
+                ctx.textBaseline = 'bottom'; 
+                ctx.fillText(`$${t.amount}`, textX, ty - 5);
+                
+                let payout = t.amount * 1.84; 
+                ctx.textBaseline = 'top'; 
+                ctx.fillText(`$${payout.toFixed(2)}`, textX, ty + 5);
+            }
+
+            for (let i = 0; i < mockTrades.length; i++) {
+                let t = mockTrades[i];
+                if (t.x >= leftBound && t.x <= rightBound) {
+                    let ty = getY(t.price); 
+                    let radius = 10; 
+                    let color = t.type === 'buy' ? '#41c46e' : '#e6524d';
+                    
+                    ctx.save(); 
+                    ctx.beginPath(); 
+                    ctx.arc(t.x, ty, radius, 0, Math.PI * 2); 
+                    ctx.closePath(); 
+                    ctx.clip();
+                    
+                    if (t.avatar && t.avatar.complete && t.avatar.naturalWidth !== 0) { 
+                        ctx.drawImage(t.avatar, t.x - radius, ty - radius, radius * 2, radius * 2); 
+                    } else { 
+                        ctx.fillStyle = '#232838'; 
+                        ctx.fill(); 
+                        ctx.fillStyle = '#8c96ab'; 
+                        ctx.font = '10px Inter'; 
+                        ctx.textAlign = 'center'; 
+                        ctx.textBaseline = 'middle'; 
+                        ctx.fillText('👤', t.x, ty); 
+                    }
+                    
+                    ctx.restore();
+                    
+                    ctx.beginPath(); 
+                    ctx.arc(t.x, ty, radius, 0, Math.PI * 2); 
+                    ctx.strokeStyle = color; 
+                    ctx.lineWidth = 2; 
+                    ctx.stroke(); 
+                    
+                    ctx.fillStyle = color; 
+                    ctx.font = 'bold 11px Inter'; 
+                    ctx.textAlign = 'center';
+                    
+                    if (t.type === 'buy') { 
+                        ctx.textBaseline = 'top'; 
+                        ctx.fillText('$' + t.amount, t.x, ty + radius + 4); 
+                    } else { 
+                        ctx.textBaseline = 'bottom'; 
+                        ctx.fillText('$' + t.amount, t.x, ty - radius - 4); 
+                    }
+                }
+            }
+            
+            const currentY = getY(currentPrice); 
+            ctx.beginPath(); 
+            ctx.moveTo(-viewOffsetX, currentY); 
+            ctx.lineTo(headX, currentY); 
+            ctx.strokeStyle = 'rgba(57, 125, 245, 0.5)'; 
+            ctx.lineWidth = 1.5; 
+            ctx.setLineDash([4, 4]); 
+            ctx.stroke(); 
+            
+            ctx.setLineDash([]); 
+            ctx.beginPath(); 
+            ctx.arc(headX, currentY, 4, 0, Math.PI * 2); 
+            ctx.fillStyle = '#ffffff'; 
+            ctx.shadowBlur = 12; 
+            ctx.shadowColor = '#ffffff'; 
+            ctx.fill(); 
+            ctx.shadowBlur = 0; 
+            
+            ctx.restore(); 
+            
+            const nowTime = Date.now(); 
+            if (nowTime - lastPriceUpdateTime > 300) { 
+                displayedPrice = currentPrice.toFixed(6); 
+                lastPriceUpdateTime = nowTime; 
+            }
+            
+            priceTag.innerText = displayedPrice; 
+            priceTag.style.top = `${getY(currentPrice)}px`; 
+            priceTag.style.display = 'block'; 
+        } 
+        
+        animate(); 
+    </script> 
+</body> 
+</html>
