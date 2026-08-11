@@ -23,9 +23,14 @@
             display: flex; 
             justify-content: center; 
             height: 100vh; 
+            height: 100dvh; /* Added: Mobile browser viewport fix */
             width: 100vw;
             overflow: hidden; 
             position: fixed; /* Prevent bouncing on mobile */
+            top: 0; /* Added: Pin to exact screen bounds */
+            left: 0; /* Added: Pin to exact screen bounds */
+            right: 0; /* Added: Pin to exact screen bounds */
+            bottom: 0; /* Added: Pin to exact screen bounds */
         } 
         
         /* Auth Screen Styles (Overlay) */
@@ -290,6 +295,7 @@
         
         .chart-container { 
             flex-grow: 1; 
+            min-height: 0; /* Added: Prevents flex overflow on smaller screens */
             position: relative; 
             background: #171b26; 
             overflow: hidden; 
