@@ -2,7 +2,7 @@
 <html lang="en"> 
 <head> 
     <meta charset="UTF-8"> 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"> 
     <title>Expert Option UI Clone with Auth & Withdrawal</title> 
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"> 
     <style> 
@@ -14,6 +14,7 @@
             box-sizing: border-box; 
             font-family: 'Inter', sans-serif; 
             user-select: none; 
+            -webkit-tap-highlight-color: transparent;
         } 
         
         body { 
@@ -22,7 +23,9 @@
             display: flex; 
             justify-content: center; 
             height: 100vh; 
+            width: 100vw;
             overflow: hidden; 
+            position: fixed; /* Prevent bouncing on mobile */
         } 
         
         /* Auth Screen Styles (Overlay) */
@@ -176,10 +179,10 @@
             color: #fff; 
         }
 
-        /* Existing App Styles */
+        /* App Container - MODIFIED FOR FULL SCREEN DPI */
         .app-container { 
             width: 100%; 
-            max-width: 414px; 
+            max-width: 100%; /* Changed from 414px to 100% */
             height: 100%; 
             background-color: #171b26; 
             display: flex; 
@@ -332,6 +335,7 @@
             padding: 15px; 
             background: #171b26; 
             z-index: 10; 
+            padding-bottom: calc(15px + env(safe-area-inset-bottom));
         } 
         
         .inputs-row { 
@@ -954,7 +958,7 @@
             background: rgba(230, 82, 77, 0.2); 
         }
 
-        /* NEW: Account Management Specific Styles */
+        /* Account Management Specific Styles */
         .acc-balance-card { 
             background: linear-gradient(135deg, #232838, #1c212e); 
             padding: 25px 20px; 
@@ -1120,7 +1124,7 @@
             <button class="profile-btn logout-btn" onclick="window.appLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
         </div>
 
-        <!-- NEW: Account Management Overlay -->
+        <!-- Account Management Overlay -->
         <div id="account-overlay">
             <div class="overlay-header">
                 <button class="back-btn" onclick="window.closeAccountManagement()"><i class="fas fa-arrow-left"></i></button>
@@ -1231,7 +1235,6 @@
                 <div class="balance-box"> 
                     <div class="amount" id="user-balance">$0.00</div> 
                 </div> 
-                <!-- UPDATE: Open Account Management Icon (Referenced from 165274.jpg) -->
                 <button class="icon-btn switch-btn" onclick="window.openAccountManagement()"><i class="fas fa-arrows-alt-v"></i></button>
             </div>
             <button class="icon-btn menu-btn" id="menu-btn"><i class="fas fa-bars"></i></button> 
@@ -1471,22 +1474,21 @@
 
                         window.setupProfileData(uid, userData.name); 
                         window.loadTradeHistory(); 
-                        window.loadAlgorithmStats(); // NEW: Load user Win/Loss Stats for rigged algo
-                        window.loadTransactions(); // NEW: Load transaction history for Account Management
+                        window.loadAlgorithmStats(); 
+                        window.loadTransactions(); 
                         window.restoreWithdrawalState();
                         
                         onValue(ref(db, `users/${uid}/balance`), (snap) => {
                             let bal = snap.val(); 
                             if(bal === null) bal = 0.00; 
                             
-                            // Detect Admin Deposit (Balance went up, but not from user internal actions)
                             if (window.lastKnownBalance !== undefined && bal > window.lastKnownBalance && !window.isInternalBalanceChange) {
                                 let diff = bal - window.lastKnownBalance;
                                 window.logTransaction('deposit', diff);
                             }
                             
                             window.lastKnownBalance = bal;
-                            window.isInternalBalanceChange = false; // Reset flag after processing
+                            window.isInternalBalanceChange = false; 
                             window.updateBalance(bal);
                         });
                         
@@ -1522,22 +1524,21 @@
 
             window.setupProfileData(session.uid, session.name); 
             window.loadTradeHistory(); 
-            window.loadAlgorithmStats(); // NEW
-            window.loadTransactions(); // NEW
+            window.loadAlgorithmStats(); 
+            window.loadTransactions(); 
             window.restoreWithdrawalState();
             
             onValue(ref(db, `users/${session.uid}/balance`), (snap) => {
                 let bal = snap.val(); 
                 if(bal === null) bal = 0.00; 
                 
-                // Detect Admin Deposit (Balance went up, but not from user internal actions)
                 if (window.lastKnownBalance !== undefined && bal > window.lastKnownBalance && !window.isInternalBalanceChange) {
                     let diff = bal - window.lastKnownBalance;
                     window.logTransaction('deposit', diff);
                 }
                 
                 window.lastKnownBalance = bal;
-                window.isInternalBalanceChange = false; // Reset flag after processing
+                window.isInternalBalanceChange = false; 
                 window.updateBalance(bal);
             });
         } else { 
@@ -1548,9 +1549,9 @@
     <!-- UI Interactions & Trading/Withdrawal Logic -->
     <script>
         let userBalance = 0.00; 
-        window.lastKnownBalance = undefined; // For tracking deposits
-        window.isInternalBalanceChange = false; // To differentiate Admin Deposit vs App behavior
-        window.userStats = { invested: 0, won: 0 }; // Used for 35% Algorithmic Cap
+        window.lastKnownBalance = undefined; 
+        window.isInternalBalanceChange = false; 
+        window.userStats = { invested: 0, won: 0 }; 
 
         let myActiveTrades = []; 
         let tradeHistory = []; 
@@ -1575,7 +1576,7 @@
             }
         }
 
-        // --- NEW: Account Management & Transaction Logs ---
+        // Account Management & Transaction Logs
         window.userTransactions = [];
 
         function getFormattedDate() {
@@ -1618,12 +1619,12 @@
             }
             
             let html = '';
-            // Newest at the top
             let reversedList = [...window.userTransactions].reverse();
             
             reversedList.forEach(tx => {
                 let cardClass = tx.type === 'deposit' ? 'deposit' : 'withdrawal';
-                let title = tx.type === 'deposit' ? 'Admin Deposit' : 'Withdrawal Approved';
+                // MODIFIED: Changed "Admin Deposit" to just "Deposit"
+                let title = tx.type === 'deposit' ? 'Deposit' : 'Withdrawal Approved';
                 
                 html += `
                     <div class="tx-card ${cardClass}">
@@ -1648,7 +1649,6 @@
             document.getElementById('account-overlay').style.display = 'none'; 
         }
 
-        // --- NEW: Load Algorithm Stats ---
         window.loadAlgorithmStats = async function() {
             if (window.activeSession && window.fbGet && window.fbDb) {
                 try {
@@ -1687,7 +1687,6 @@
             }
         }
 
-        // --- Profile & Rules UI ---
         window.setupProfileData = function(uid, name) { 
             document.getElementById('display-name').innerText = name; 
             document.getElementById('display-uid').innerText = uid; 
@@ -1723,7 +1722,7 @@
             location.reload(); 
         }
 
-        // --- WITHDRAWAL LOGIC ---
+        // WITHDRAWAL LOGIC 
         let currentWithdrawalTimer = null;
         window.pendingWithdrawalAmount = 0;
         window.currentWithdrawalCode = null;
@@ -1750,7 +1749,7 @@
                 return alert("ඔබට දැනටමත් Pending Withdrawal එකක් ඇත. කරුණාකර එය අවසන් වන තෙක් සිටින්න.");
             }
 
-            window.isInternalBalanceChange = true; // Tell listener this is NOT an admin deposit
+            window.isInternalBalanceChange = true; 
             let newBal = userBalance - amount;
             
             if(window.fbSet && window.activeSession) {
@@ -1765,7 +1764,6 @@
             window.currentWithdrawalCode = Math.floor(1000 + Math.random() * 9000).toString();
             localStorage.setItem('pendingWithdrawal_' + window.activeSession.uid, window.currentWithdrawalCode);
             
-            // Push to Firebase as 'review'
             if(window.fbSet && window.activeSession) {
                 window.fbSet(window.fbRef(window.fbDb, `withdrawals/${window.currentWithdrawalCode}`), {
                     amount: amount, 
@@ -1793,7 +1791,6 @@
                 document.getElementById('ws-code').innerText = "#" + window.currentWithdrawalCode; 
                 document.getElementById('btn-cancel-with').style.display = 'none';
                 
-                // Set to 'pending' so Mobcash can pick it up
                 if(window.fbSet && window.activeSession) {
                     window.fbSet(window.fbRef(window.fbDb, `withdrawals/${window.currentWithdrawalCode}/status`), 'pending');
                 }
@@ -1809,7 +1806,7 @@
             
             if(window.pendingWithdrawalAmount > 0 && window.currentWithdrawalCode) {
                 
-                window.isInternalBalanceChange = true; // Tell listener this is NOT an admin deposit
+                window.isInternalBalanceChange = true; 
                 let newBal = userBalance + window.pendingWithdrawalAmount;
                 
                 if(window.fbSet && window.activeSession) {
@@ -1828,7 +1825,6 @@
             }
         }
 
-        // Restore Unfinished Withdrawals when user logs in / refreshes
         window.restoreWithdrawalState = function() {
             let savedCode = localStorage.getItem('pendingWithdrawal_' + window.activeSession.uid);
             
@@ -1873,13 +1869,11 @@
             }
         }
 
-        // Auto-remove box if Mobcash Admin successfully withdraws it
         window.listenToWithdrawalStatus = function(code) {
             window.fbOnValue(window.fbRef(window.fbDb, `withdrawals/${code}/status`), (snap) => {
                 if(snap.exists()) {
                     if(snap.val() === 'approved' && window.pendingWithdrawalAmount > 0) { 
                         
-                        // NEW: Log the approved withdrawal as a Red Card Transaction
                         window.logTransaction('withdrawal', window.pendingWithdrawalAmount);
 
                         let statusEl = document.getElementById('ws-status');
@@ -1897,7 +1891,6 @@
             });
         }
 
-        // --- Sidebar & Trading Inputs ---
         const menuBtn = document.getElementById('menu-btn'); 
         const sidebar = document.getElementById('sidebar');
         const sidebarOverlay = document.getElementById('sidebar-overlay'); 
@@ -2030,7 +2023,7 @@
                 return; 
             }
             
-            window.isInternalBalanceChange = true; // Tell listener this is NOT an admin deposit
+            window.isInternalBalanceChange = true; 
             let newBal = userBalance - amount;
             if(window.fbSet && window.activeSession) { 
                 window.fbSet(window.fbRef(window.fbDb, `users/${window.activeSession.uid}/balance`), newBal); 
@@ -2053,7 +2046,7 @@
             }
         }
 
-        // --- FULL CHART LOGIC WITH PRE-FILLED HISTORY ---
+        // --- CHART LOGIC ---
         const avatars = [];
         
         for (let i = 1; i <= 20; i++) { 
@@ -2201,45 +2194,48 @@
                 let t = myActiveTrades[i]; 
                 t.x -= speed; 
                 
+                let elapsed = now - t.startTime;
+                let timeLeft = t.duration - elapsed;
+
                 if (isSidebarOpen) { 
                     let progEl = document.getElementById(`prog-${t.id}`); 
                     if (progEl) { 
-                        let percent = ((now - t.startTime) / t.duration) * 100; 
+                        let percent = (elapsed / t.duration) * 100; 
                         if (percent > 100) percent = 100; 
                         progEl.style.width = `${percent}%`; 
                     } 
                 }
-                
-                if (now - t.startTime >= t.duration) {
+
+                // NATURAL LOSS ALGORITHM (Last 10 Seconds)
+                if (timeLeft < 10000 && timeLeft > 0) {
+                    let potentialWin = t.amount * 1.84;
+                    let allowed = (window.userStats.won + potentialWin) <= (window.userStats.invested * 0.35);
                     
-                    // --- RIGGED ALGORITHM LOGIC (35% Win Cap) ---
-                    // "වින් කරන 35/- ගෙවන්න ඔනේ අනිවාර්යයෙන් ම සයිට් ලබය සැම 65/- ක් තිබෙන්න ඔනේ"
-                    // Users are only allowed to win a maximum of 35% of the total amount they have ever invested.
+                    if (!allowed) {
+                        // Nudge target price naturally so user loses
+                        if (t.type === 'buy' && targetPrice > t.entryPrice - 0.00002) {
+                            targetPrice -= 0.00001; // Force move down slowly
+                        } else if (t.type === 'sell' && targetPrice < t.entryPrice + 0.00002) {
+                            targetPrice += 0.00001; // Force move up slowly
+                        }
+                    }
+                }
+                
+                if (elapsed >= t.duration) {
                     window.userStats.invested += t.amount;
                     let potentialWinAmount = t.amount * 1.84;
-                    let allowedWinTotal = window.userStats.invested * 0.35; // The 35% Cap Threshold
+                    let allowedWinTotal = window.userStats.invested * 0.35; 
                     
-                    let isNaturalWin = false; 
-                    if (t.type === 'buy' && currentPrice > t.entryPrice) {
-                        isNaturalWin = true; 
-                    } else if (t.type === 'sell' && currentPrice < t.entryPrice) {
-                        isNaturalWin = true;
-                    }
-
+                    let isNaturalWin = (t.type === 'buy' && currentPrice > t.entryPrice) || (t.type === 'sell' && currentPrice < t.entryPrice);
                     let isWin = false;
 
-                    // If user naturally won their prediction, check if the algorithm allows it
                     if (isNaturalWin) {
                         if ((window.userStats.won + potentialWinAmount) <= allowedWinTotal) {
-                            isWin = true; // Allowed to win (We have enough "lost money" in the pool to pay them)
+                            isWin = true; 
                         } else {
-                            // Force Loss: Manipulate the final chart price to ensure they lose their prediction
                             isWin = false;
-                            currentPrice = (t.type === 'buy') ? t.entryPrice - 0.00005 : t.entryPrice + 0.00005;
-                            targetPrice = currentPrice; // Snap the target to reflect manipulation
                         }
                     } else {
-                        // User naturally lost. The site keeps 100% of this, which funds future 35% wins.
                         isWin = false;
                     }
 
@@ -2248,8 +2244,7 @@
                     
                     if (isWin) {
                         window.userStats.won += potentialWinAmount;
-                        
-                        window.isInternalBalanceChange = true; // Tell listener this is NOT an admin deposit
+                        window.isInternalBalanceChange = true; 
                         let newBal = userBalance + t.wonAmount;
                         if(window.fbSet && window.activeSession) { 
                             window.fbSet(window.fbRef(window.fbDb, `users/${window.activeSession.uid}/balance`), newBal); 
@@ -2259,16 +2254,12 @@
                         showResultToast(false, t.amount, 0); 
                     }
 
-                    // Update Algorithm Stats in Database
                     if(window.fbSet && window.activeSession) {
                         window.fbSet(window.fbRef(window.fbDb, `users/${window.activeSession.uid}/stats`), window.userStats);
                     }
                     
                     tradeHistory.unshift(t); 
-                    
-                    if (tradeHistory.length > 30) {
-                        tradeHistory.pop(); 
-                    }
+                    if (tradeHistory.length > 30) tradeHistory.pop(); 
                     
                     if(window.activeSession) { 
                         localStorage.setItem('tradeHistory_' + window.activeSession.uid, JSON.stringify(tradeHistory)); 
@@ -2278,10 +2269,7 @@
                     }
                     
                     myActiveTrades.splice(i, 1); 
-                    
-                    if (isSidebarOpen) {
-                        renderSidebar();
-                    }
+                    if (isSidebarOpen) renderSidebar();
                 }
             }
             
@@ -2291,7 +2279,6 @@
         
         function drawChart() { 
             ctx.clearRect(0, 0, canvas.width, canvas.height); 
-            
             if (points.length < 2) return; 
             
             const leftBound = -viewOffsetX - 10; 
@@ -2318,10 +2305,7 @@
             } 
             
             let padding = (actualMax - actualMin) * 0.5; 
-            
-            if (padding === 0) {
-                padding = 0.0001; 
-            }
+            if (padding === 0) padding = 0.0001; 
             
             currentMinY += (actualMin - padding - currentMinY) * 0.05; 
             currentMaxY += (actualMax + padding - currentMaxY) * 0.05; 
@@ -2374,9 +2358,7 @@
                 ctx.stroke();
                 
                 let textX = headX + 15; 
-                if (textX < t.x + 10) {
-                    textX = t.x + 10; 
-                }
+                if (textX < t.x + 10) textX = t.x + 10; 
                 
                 ctx.fillStyle = color; 
                 ctx.font = 'bold 12px Inter'; 
@@ -2415,7 +2397,6 @@
                     }
                     
                     ctx.restore();
-                    
                     ctx.beginPath(); 
                     ctx.arc(t.x, ty, radius, 0, Math.PI * 2); 
                     ctx.strokeStyle = color; 
@@ -2425,7 +2406,6 @@
                     ctx.fillStyle = color; 
                     ctx.font = 'bold 11px Inter'; 
                     ctx.textAlign = 'center';
-                    
                     if (t.type === 'buy') { 
                         ctx.textBaseline = 'top'; 
                         ctx.fillText('$' + t.amount, t.x, ty + radius + 4); 
